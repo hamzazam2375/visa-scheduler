@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------
+# Visa slot bot settings
+# ---------------------------------------------------------------
+
+# Which browser this config is for. Each browser needs its own config file
+# (config.yaml = browser 1, config2.yaml = browser 2) with a different
+# instance_name, chrome_profile, cdp_url port and proxy.
+instance_name: "1"
+chrome_profile: "chrome-profile"
+
+# Address of the Chrome window started by launch_chrome.ps1
+# (port must match the one in launch_chrome.ps1)
+cdp_url: "http://127.0.0.1:9222"
+
+# Text of the location in the "Consular Posts" dropdown
+location: "ISLAMABAD"
+
+# The bot checks the current month plus the following ones (months_to_check
+# months in total) in one go, without drawing them in the calendar. Only when
+# it finds a free date does it open that date's month to click it.
+# Dates earlier than today + min_days_ahead are never booked.
+months_to_check: 4
+min_days_ahead: 1
+
+# Random wait between two checks, in seconds.
+# Slots appear roughly every 30 min, so 2-4 min catches them without
+# hammering the site (fast refreshing = account freeze / Error 1015).
+check_interval_min: 4
+check_interval_max: 7
+
+# Stop the bot after this many hours
+run_hours: 2
+
+# true  = do everything EXCEPT click Submit (use this for your first runs)
+# false = really book the appointment
+dry_run: true
+
+# How long to wait for things on the page, in seconds
+calendar_timeout: 30
+times_timeout: 20
+redirect_timeout: 60
+
+# While paused (CAPTCHA, logout, rate limit...), how often the bot looks at
+# the page to see if you fixed it, in seconds. It only READS the page
+# already open in your browser (no clicks, nothing sent to the website).
+pause_check_interval: 30
+
+# Webshare proxy (static, non-rotating). Fill in the details from your
+# Webshare dashboard. Leave proxy_host empty ("") to run without a proxy.
+proxy_host: ""
+proxy_port: 0
+proxy_username: ""
+proxy_password: ""

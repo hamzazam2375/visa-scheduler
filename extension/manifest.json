@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Visa Slot Bot",
+  "version": "1.0.0",
+  "description": "Watches the usvisascheduling.com schedule page in your normal browser and books the earliest slot.",
+  "permissions": ["storage", "notifications", "scripting"],
+  "host_permissions": ["https://*.usvisascheduling.com/*", "https://usvisascheduling.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Visa Slot Bot",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.usvisascheduling.com/*", "https://usvisascheduling.com/*"],
+      "js": ["page_bot.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://*.usvisascheduling.com/*", "https://usvisascheduling.com/*"],
+      "js": ["shared.js", "bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
