@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 380px; margin: 0; padding: 12px; color: #1f2328; }
+  h1 { font-size: 15px; margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  label { display: flex; flex-direction: column; font-size: 12px; color: #59636e; }
+  input[type=text], input[type=number] { font: inherit; padding: 4px 6px; border: 1px solid #d1d9e0; border-radius: 4px; color: #1f2328; }
+  .check { flex-direction: row; align-items: center; gap: 6px; color: #1f2328; font-size: 13px; grid-column: span 2; }
+  #live { color: #b42318; font-weight: 600; display: none; }
+  .buttons { display: flex; gap: 8px; margin: 12px 0 8px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 4px; border: 1px solid #d1d9e0; background: #f6f8fa; cursor: pointer; }
+  #start { background: #1f883d; border-color: #1f883d; color: #fff; }
+  #stop { background: #cf222e; border-color: #cf222e; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { padding: 6px 8px; background: #f6f8fa; border-radius: 4px; margin-bottom: 8px; }
+  #msg { color: #b42318; margin-bottom: 8px; }
+  #msg:empty { display: none; }
+  #log { width: 100%; box-sizing: border-box; height: 190px; font: 11px Consolas, monospace; white-space: pre; resize: vertical; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12px; color: #59636e; }
+  .link { background: none; border: none; color: #0969da; padding: 0; }
+</style>
+</head>
+<body>
+  <h1>Visa Slot Bot</h1>
+  <div class="grid">
+    <label>Location<input id="location" type="text"></label>
+    <label>Months to check<input id="months_to_check" type="number" min="1" max="12"></label>
+    <label>Check every (min s)<input id="check_interval_min" type="number" min="1"></label>
+    <label>... up to (max s)<input id="check_interval_max" type="number" min="1"></label>
+    <label>Earliest date: today +<input id="min_days_ahead" type="number" min="0"></label>
+    <label>Run for (hours)<input id="run_hours" type="number" min="0.1" step="0.5"></label>
+    <label class="check"><input id="dry_run" type="checkbox"> Dry run (never clicks Submit)</label>
+  </div>
+  <div id="live">Dry run is OFF - the bot will really book the slot.</div>
+
+  <div class="buttons">
+    <button id="start">Start on this tab</button>
+    <button id="stop">Stop</button>
+  </div>
+  <div id="msg"></div>
+  <div id="status">-</div>
+  <div class="row"><span>Log</span><button class="link" id="clear">Clear log</button></div>
+  <textarea id="log" readonly></textarea>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

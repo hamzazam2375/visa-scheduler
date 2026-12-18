@@ -1,0 +1,36 @@
+# --- Secrets and personal data (never commit) ---
+# Real configs hold proxy credentials; commit config.example.yaml instead
+_old-python-bot/config*.yaml
+!_old-python-bot/config.example.yaml
+# Saved copy of the schedule page: contains the applicant's name, email and account IDs
+scheule.txt
+*.env
+.env
+
+# --- Browser profiles (cookies, logged-in sessions, cache) ---
+chrome-profile*/
+
+# --- Runtime output ---
+logs/
+logs.txt
+*.log
+screenshots/
+
+# --- Python ---
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Packed extension builds ---
+*.crx
+*.pem
+*.zip
