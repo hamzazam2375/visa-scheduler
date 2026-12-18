@@ -68,6 +68,33 @@ class SchedulePage:
         self.page = page
         self.human = Human(page)
         page.on("dialog", self._on_dialog)
+        page.on("requestfinished", self._on_request_finished)
+        page.on("requestfailed", self._on_request_failed)
+
+    # Show the server's actual answer to every XHR/fetch request the page makes.
+    RESPONSE_LOG_CHARS = 500
+
+    def _on_request_finished(self, request) -> None:
+        if request.resource_type not in ("xhr", "fetch"):
+            return
+        try:
+            response = request.response()
+            status = response.status if response else 0
+            try:
+                body = response.text() if response else ""
+            except Exception as e:  # noqa: BLE001
+                body = f"(could not read body: {e.__class__.__name__})"
+            body = " ".join(body.split())
+            if len(body) > self.RESPONSE_LOG_CHARS:
+                body = body[: self.RESPONSE_LOG_CHARS] + "..."
+            level = logging.WARNING if status >= 400 else logging.INFO
+            log.log(level, "Server response: %s %s %s -> %s", status, request.method, request.url, body or "(empty)")
+        except Exception as e:  # noqa: BLE001
+            log.debug("Could not log response for %s: %s", request.url, e)
+
+    def _on_request_failed(self, request) -> None:
+        if request.resource_type in ("xhr", "fetch"):
+            log.warning("Server response: FAILED %s %s -> %s", request.method, request.url, request.failure)
 
     def _on_dialog(self, dialog) -> None:
         msg = dialog.message

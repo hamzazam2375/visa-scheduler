@@ -50,6 +50,9 @@ It never opens URLs or calls the site's APIs itself. It uses the page's own cale
 
 - Keep the tab **visible**: don't minimise the window or leave it as a background tab. Chrome slows down hidden tabs a lot.
 - The log is in the popup. More detail is in the page's DevTools console (`[Visa bot]` lines).
+- Every XHR/fetch reply from the site is logged as `Server response: <status> <method> <url> -> <body>`:
+  the first 500 characters in the popup log while the bot runs, the full body in the DevTools console
+  (set the console level to "Verbose" to see it). The old Python bot writes the same lines to `logs/bot-N.log`.
 - **Proxy / several accounts:** the extension uses the browser's own connection. For each account, make a
   separate Chrome profile, set that profile's proxy (e.g. a proxy extension, or IP whitelisting at the proxy
   provider), and load this extension in it.

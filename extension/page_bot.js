@@ -144,6 +144,68 @@
     /* older browser */
   }
 
+  // Show the server's actual answer to every XHR/fetch request the page makes.
+  // Full body goes to the DevTools console; a shortened copy goes to the
+  // extension log while the bot is running.
+  const RESPONSE_LOG_CHARS = 500;
+
+  function logResponse(kind, method, url, statusCode, body) {
+    const text = String(body ?? "").replace(/\s+/g, " ").trim();
+    const head = `${kind} ${statusCode} ${String(method || "GET").toUpperCase()} ${url}`;
+    console.debug("[Visa bot] response " + head, body);
+    if (loopRunning) {
+      const short = text.length > RESPONSE_LOG_CHARS ? text.slice(0, RESPONSE_LOG_CHARS) + "..." : text;
+      log(statusCode >= 400 || statusCode === 0 ? "warn" : "info", `Server response: ${head} -> ${short || "(empty)"}`);
+    }
+  }
+
+  function xhrBody(xhr) {
+    try {
+      if (xhr.responseType === "" || xhr.responseType === "text") return xhr.responseText;
+      if (xhr.responseType === "json") return JSON.stringify(xhr.response);
+      if (xhr.responseType === "document") return xhr.response ? xhr.response.documentElement.outerHTML : "";
+      return `(${xhr.responseType} body)`;
+    } catch (e) {
+      return `(could not read body: ${e.name})`;
+    }
+  }
+
+  try {
+    const XHR = XMLHttpRequest.prototype;
+    const nativeOpen = XHR.open;
+    const nativeSend = XHR.send;
+    XHR.open = function (method, url) {
+      this.__vbMethod = method;
+      this.__vbUrl = String(url);
+      return nativeOpen.apply(this, arguments);
+    };
+    XHR.send = function () {
+      this.addEventListener("loadend", () => {
+        logResponse("XHR", this.__vbMethod, this.responseURL || this.__vbUrl, this.status, xhrBody(this));
+      });
+      return nativeSend.apply(this, arguments);
+    };
+  } catch (e) {
+    /* leave XHR alone */
+  }
+
+  try {
+    const nativeFetch = window.fetch;
+    window.fetch = function (input, init) {
+      const method = (init && init.method) || (input && input.method) || "GET";
+      const url = typeof input === "string" ? input : (input && input.url) || String(input);
+      const p = nativeFetch.apply(this, arguments);
+      p.then((res) => {
+        res.clone().text()
+          .then((body) => logResponse("fetch", method, res.url || url, res.status, body))
+          .catch(() => logResponse("fetch", method, res.url || url, res.status, "(could not read body)"));
+      }, (err) => logResponse("fetch", method, url, 0, "network error: " + (err && err.message)));
+      return p;
+    };
+  } catch (e) {
+    /* leave fetch alone */
+  }
+
   // ------------------------------------------------------------- helpers
   class Stopped extends Error {}
   class SiteRefused extends Error {}
